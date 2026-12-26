@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مطعم الحارة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="نموذج موقع مطعم مصري بالعربي. يعرض المنيو والأسعار ويجهز طلب واتساب. اسم وبيانات المطعم وهمية.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap">
+<style>
+/* layout: green shop sign, then a single-column menu board, sticky order bar */
+:root{--bg:#f3f7f4;--fg:#10261d;--card:#fff;--line:#cfded5;--sign:#0f5c46;--on:#fff;--hot:#f2b01e;--ink:#10261d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a14;--fg:#e8f2ec;--card:#13261e;--line:#284438;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a14;--fg:#e8f2ec;--card:#13261e;--line:#284438;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 Cairo,Tahoma,sans-serif;direction:rtl}
+.wrap{max-width:640px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;margin:0}
+header{background:var(--sign);color:var(--on);text-align:center;padding-block:28px 34px;border-bottom:10px solid var(--hot)}
+h1{font-size:3.4rem;line-height:1.3}
+h2{font-size:1.9rem;margin-top:26px}
+.demo{font-size:.8rem;opacity:.85}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.item div{flex:1;min-width:0}.item small{display:block;opacity:.7}
+button{font:700 1rem Cairo,Tahoma,sans-serif;border:0;border-radius:8px;cursor:pointer;background:var(--hot);color:var(--ink);min-width:40px;height:40px}
+button:focus-visible{outline:3px solid var(--sign)}
+.q{min-width:1.5em;text-align:center}
+.bar{position:sticky;bottom:0;background:var(--sign);color:var(--on);padding-block:12px;margin-top:28px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar button{padding:0 20px}
+#msg{white-space:pre-wrap;font-size:.9rem}
+footer{padding-block:20px;text-align:center}
+</style>
+<header><div class="wrap"><h1 id="name"></h1><div id="slogan"></div><div class="demo">نموذج تجريبي ببيانات وهمية</div></div></header>
+<main class="wrap" id="menu"></main>
+<footer class="wrap"><div id="info"></div><div id="msg" role="status"></div></footer>
+<div class="bar"><div class="wrap"><strong id="total">الإجمالي: 0 ج</strong><button id="order">اطلب على واتساب</button></div></div>
+<script>
+// عدّل بيانات المحل من هنا
+const SHOP={name:"مطعم الحارة",slogan:"أكل بيتي سخن لحد باب البيت",info:"كل يوم من 10 الصبح لـ12 بالليل · العنوان: شارع ..... ",
+whatsapp:"201285551278",// رقم المحل بالصيغة 20XXXXXXXXXX
+menu:{"الفطار":[["ساندوتش فول","بالزيت والطحينة",12],["ساندوتش طعمية","سخنة ومقرمشة",12],["طبق بطاطس","محمرة طازة",25]],
+"الغدا":[["كشري وسط","عدس وحمص وبصل محمر",35],["نص فرخة مشوية","مع رز وسلطة",160],["طبق كفتة","ربع كيلو مع عيش وطحينة",140]],
+"المشروبات":[["عصير قصب","ساقع",15],["مياه معدنية","",10]]}};
+const $=id=>document.getElementById(id), qty=new Map();
+$("name").textContent=SHOP.name;$("slogan").textContent=SHOP.slogan;$("info").textContent=SHOP.info;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let total=0;
+for(const [sec,items] of Object.entries(SHOP.menu)){
+ $("menu").append(el("h2",sec));
+ for(const [n,d,p] of items){
+  const row=el("div",null,"item"),info=el("div"),minus=el("button","−"),q=el("span","0","q"),plus=el("button","+");
+  info.append(el("strong",n),el("small",d),el("span",p+" ج"));
+  const set=s=>{const old=qty.get(n)?.c||0,c=Math.max(0,old+s);total+=(c-old)*p;qty.set(n,{c,p});q.textContent=c;$("total").textContent="الإجمالي: "+total+" ج"};
+  plus.onclick=()=>set(1);minus.onclick=()=>set(-1);
+  plus.ariaLabel="زود "+n;minus.ariaLabel="قلل "+n;
+  row.append(info,minus,q,plus);$("menu").append(row);
+ }
+}
+$("order").onclick=()=>{
+ const lines=[...qty].filter(([,v])=>v.c).map(([n,v])=>v.c+" × "+n);
+ if(!lines.length){$("msg").textContent="اختار صنف الأول.";return}
+ const text="طلب جديد من "+SHOP.name+":\n"+lines.join("\n")+"\nالإجمالي: "+total+" ج";
+ if(SHOP.whatsapp) window.open("https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent(text),"_blank");
+ else $("msg").textContent="ده شكل الرسالة اللي هتوصل للمحل:\n"+text;
+ $("msg").scrollIntoView({block:"nearest"});
+};
+</script>
+
+</body></html>
